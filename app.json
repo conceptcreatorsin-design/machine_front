@@ -2,7 +2,7 @@
   "expo": {
     "name": "MachineStreets",
     "slug": "machine-streets",
-    "version": "1.0.12",
+    "version": "1.0.14",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "scheme": "machinestreets",

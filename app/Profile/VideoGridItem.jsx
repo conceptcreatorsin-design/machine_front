@@ -2,83 +2,129 @@ import FadeSlideView from "@/components/FadeSlideView";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 const VideoGridItem = ({ source, page, isVisible, setPostModal }) => {
-  const player = useVideoPlayer({ uri: source }, (player) => {
-    player.setIsLooping?.(true); // keep looping
+  const player = useVideoPlayer(source, (player) => {
+    player.loop = true;
+    player.muted = false;
   });
 
   const [showControls, setShowControls] = useState(false);
-  const [isMuted, setIsMuted] = useState(false); // <-- mute state
-  const wasVisible = useRef(false); // track previous state
+  const [isMuted, setIsMuted] = useState(false);
 
+  const controlsTimeout = useRef(null);
+
+  // Play or pause when the current video changes.
   useEffect(() => {
     if (isVisible) {
-      player.seekTo?.(0);
-      player.replay?.();
-      player.loop=true;
-      wasVisible.current = true;
+      player.replay();
     } else {
-      player.pause?.();
-      player.seekTo?.(0);
-      wasVisible.current = false;
+      player.pause();
+      player.currentTime = 0;
     }
-  }, [isVisible]);
-
-  useEffect(() => {
-    return ;
-  }, []);
-
-  const appState = useRef(AppState.currentState);
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (
-        appState.current.match(/active/) &&
-        nextAppState.match(/inactive|background/)
-      ) {
-        player.pause?.();
-      }
-      appState.current = nextAppState;
-    });
 
     return () => {
-      subscription.remove();
+      if (controlsTimeout.current) {
+        clearTimeout(controlsTimeout.current);
+      }
     };
-  }, []);
+  }, [isVisible, player]);
+
+  // Pause when the app goes into the background.
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+
+    const subscription = require("react-native").AppState.addEventListener(
+      "change",
+      (nextAppState) => {
+        if (nextAppState !== "active") {
+          player.pause();
+        } else if (isVisible) {
+          player.play();
+        }
+      },
+    );
+
+    return () => subscription.remove();
+  }, [isVisible, player]);
 
   const handleTap = () => {
-    if (player.playing) player.pause?.();
-    else player.play?.();
+    if (page !== "pvm") {
+      setPostModal?.();
+      return;
+    }
+
+    if (player.playing) {
+      player.pause();
+    } else {
+      player.play();
+    }
 
     setShowControls(true);
-    setTimeout(() => setShowControls(false), 2000);
+
+    if (controlsTimeout.current) {
+      clearTimeout(controlsTimeout.current);
+    }
+
+    controlsTimeout.current = setTimeout(() => {
+      setShowControls(false);
+    }, 2000);
   };
 
   const toggleMute = () => {
-    setIsMuted((prev) => {
-      player.muted = !prev; // directly mute/unmute the video
-      return !prev;
-    });
+    const nextMuted = !isMuted;
+
+    player.muted = nextMuted;
+    setIsMuted(nextMuted);
   };
 
   return (
-    <Pressable
-      onPress={() => (page === "pvm" ? handleTap() : setPostModal())}
-      className="h-full cursor-pointer  overflow-hidden items-center justify-center"
+    <View
+      style={{
+        width: "100%",
+        height: "100%",
+        backgroundColor: "black",
+        overflow: "hidden",
+        position: "relative",
+      }}
     >
-      <View className="w-full h-full">
-        <VideoView
-          player={player}
-          style={{ width: "100%", height: "100%" }}
-          nativeControls={false}
-          resizeMode="contain"
-          crossOrigin="use-credentials"
-        />
+      <VideoView
+        player={player}
+        style={{
+          width: "100%",
+          height: "100%",
+          backgroundColor: "black",
+        }}
+        nativeControls={false}
+        contentFit="contain"
+        crossOrigin="use-credentials"
+      />
 
-        {/* Play/Pause Control */}
+      {/* Video interaction layer */}
+      <Pressable
+        onPress={handleTap}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+        }}
+      >
         {showControls && (
-          <View className="absolute top-1/2 left-1/2 -mt-8 -ml-8 bg-black/50 rounded-full p-3 z-10">
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: [{ translateX: -28 }, { translateY: -28 }],
+              backgroundColor: "rgba(0,0,0,0.5)",
+              borderRadius: 30,
+              padding: 10,
+            }}
+          >
             <FadeSlideView>
               <MaterialIcons
                 name={player.playing ? "pause" : "play-arrow"}
@@ -88,20 +134,30 @@ const VideoGridItem = ({ source, page, isVisible, setPostModal }) => {
             </FadeSlideView>
           </View>
         )}
+      </Pressable>
 
-        {/* Mute/Unmute Button */}
-       {page==='pvm' && <Pressable
+      {page === "pvm" && (
+        <Pressable
           onPress={toggleMute}
-          className="absolute bottom-4 right-4 bg-black/50 rounded-full p-2 z-10"
+          style={{
+            position: "absolute",
+            bottom: 16,
+            right: 16,
+            backgroundColor: "rgba(0,0,0,0.6)",
+            borderRadius: 25,
+            padding: 10,
+            zIndex: 10,
+            elevation: 10,
+          }}
         >
           <MaterialIcons
             name={isMuted ? "volume-off" : "volume-up"}
             size={24}
             color="white"
           />
-        </Pressable>}
-      </View>
-    </Pressable>
+        </Pressable>
+      )}
+    </View>
   );
 };
 

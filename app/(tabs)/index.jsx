@@ -147,11 +147,20 @@ const LandingPage = () => {
                   { fontFamily: "Poppins_400Regular" },
                 ]}
               >
-                Machine Street connects you with verified mechanics for
-                automotive, industrial, marine, agricultural, and more. Browse
-                our directory, view profiles, and contact the right expert for
-                your needs—quickly and easily.
+                We have developed a mobile application called Machine Street,
+                created especially for the hands behind every successful machine
+                — the skilled industrial mechanics.{"\n"}
+                {"\n"}
+                The core objective of this application is to nurture, recognize,
+                and connect well-versed machine mechanics who play a vital role
+                in keeping industries running smoothly and efficiently.{"\n"}
+                {"\n"}
+                In every industry, machines are the heart of the company.{"\n"}
+                {"\n"}
+                And the mechanic — the “machine man” — is the heart of the
+                machine.{"\n"}
               </Text>
+
               <TouchableOpacity
                 style={styles.primaryBtn}
                 onPress={() => router.push("/HomePage")}
@@ -195,6 +204,160 @@ const LandingPage = () => {
             </View>
           </View>
 
+          <View style={{ marginTop: 18, padding: 20 }}>
+            <Text style={[ styles.heroSubtitle,{ fontFamily: "Poppins_700Bold", fontSize : 18 }]}>
+              Machine Street is designed to honor and empower these unsung
+              heroes of the industrial world by:
+            </Text>
+            <Text
+              style={[
+                styles.heroSubtitle,
+                { fontFamily: "Poppins_400Regular", marginTop: 10 },
+              ]}
+            >
+              A machine performs at its best only when it is understood by the
+              right hands. The bond between a mechanic and a machine is built
+              through experience, precision, and dedication. They understand
+              each other beyond manuals and systems. This unique relationship is
+              what keeps production moving without hurdles, downtime, or
+              interruption.
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  marginRight: 10,
+                  lineHeight: 28,
+                }}
+              >
+                •
+              </Text>
+
+              <Text
+                 style={[
+                styles.heroSubtitle,
+                { fontFamily: "Poppins_400Regular",},
+              ]}
+              >
+                Identifying skilled and experienced mechanics
+              </Text>
+            </View>
+
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  marginRight: 10,
+                  lineHeight: 28,
+                }}
+              >
+                •
+              </Text>
+
+              <Text
+                 style={[
+                styles.heroSubtitle,
+                { fontFamily: "Poppins_400Regular",},
+              ]}
+              >
+                Creating opportunities for recognition and growth
+              </Text>
+            </View>
+
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  marginRight: 10,
+                  lineHeight: 28,
+                }}
+              >
+                •
+              </Text>
+
+              <Text
+                 style={[
+                styles.heroSubtitle,
+                { fontFamily: "Poppins_400Regular",},
+              ]}
+              >
+                Connecting industries with reliable machine experts
+              </Text>
+            </View>
+
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  marginRight: 10,
+                  lineHeight: 28,
+                }}
+              >
+                •
+              </Text>
+
+              <Text
+                 style={[
+                styles.heroSubtitle,
+                { fontFamily: "Poppins_400Regular",},
+              ]}
+              >
+                Building a strong community for industrial machine service
+                professionals
+              </Text>
+            </View>
+
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  marginRight: 10,
+                  lineHeight: 28,
+                }}
+              >
+                •
+              </Text>
+
+              <Text
+                 style={[
+                styles.heroSubtitle,
+                { fontFamily: "Poppins_400Regular",},
+              ]}
+              >
+                Supporting smoother machine performance and industrial
+                productivity
+              </Text>
+            </View>
+          </View>
 
           {/* Stats */}
           <View style={styles.statsRow}>
@@ -317,8 +480,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 30,
-    marginBottom: 32,
+    marginTop: 90,
   },
   carouselItem: {
     flex: 1,

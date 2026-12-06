@@ -59,6 +59,7 @@ export default function CardSlider({ userDetails,onClose }) {
     try {
       if (!cards[index]) return;
 
+      // const imageUrl = `http://172.29.69.158:5000/api/mediaDownload/${cards[index]}`;
       const imageUrl = `https://api.machinestreets.com/api/mediaDownload/${cards[index]}`;
 
       // ✅ WEB DOWNLOAD
@@ -80,10 +81,18 @@ export default function CardSlider({ userDetails,onClose }) {
         return;
       }
 
-      // ✅ MOBILE DOWNLOAD (Android / iOS)
-      const { status } = await MediaLibrary.requestPermissionsAsync();
-      if (status !== "granted") {
-        Alert.alert("Permission required to save image");
+      // ANDROID / IOS DOWNLOAD
+      // Request photo permission only, not audio or video permission.
+      const permission = await MediaLibrary.requestPermissionsAsync(
+        false,
+        ["photo"]
+      );
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Permission required",
+          "Please allow photo access to save your business card."
+        );
         return;
       }
 
@@ -163,7 +172,7 @@ export default function CardSlider({ userDetails,onClose }) {
               opacity,
               zIndex: cards.length - Math.abs(i - index),
               elevation: isAndroid ? cards.length - Math.abs(i - index) : 0,
-            };
+            };1
           });
 
           return (
@@ -177,6 +186,7 @@ export default function CardSlider({ userDetails,onClose }) {
             >
               <Image
                 source={{
+                  // uri: `http://172.29.69.158:5000/api/mediaDownload/${card}`,
                   uri: `https://api.machinestreets.com/api/mediaDownload/${card}`,
                 }}
                 style={{ width: "100%", height: "100%" }}

@@ -24,6 +24,7 @@ const Modal_R = ({
   review,
   setReview,
   postReview,
+  userRole
 }) => {
   return (
     <Modal
@@ -111,6 +112,7 @@ const Modal_R = ({
                 height={height}
                 width={width}
                 userId={userId}
+                userRole={userRole}
               />
             </View>
           )}

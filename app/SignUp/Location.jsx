@@ -8,10 +8,10 @@ const Location = ({ states, userDetails, setUserDetails }) => {
   const [otherThanIndia, setOtherThanIndia] = useState(false);
 
   // Convert array of objects to key array for state list
-  const stateList = states.map((s) => Object.keys(s)[0]);
+  const stateList = states?.map((s) => Object.keys(s)[0]);
 
   // Get citys based on selectedState
-  const selectedStateObj = states.find(
+  const selectedStateObj = states?.find(
     (s) => Object.keys(s)[0] === userDetails.region
   );
   const cityList = selectedStateObj ? Object.values(selectedStateObj)[0] : [];
@@ -30,7 +30,7 @@ const Location = ({ states, userDetails, setUserDetails }) => {
             city: "", // reset city if state changes
           }));
         }}
-        sugesstionData={stateList.map((state) => ({
+        sugesstionData={stateList?.map((state) => ({
           label: state,
           value: state,
         }))}
@@ -46,7 +46,7 @@ const Location = ({ states, userDetails, setUserDetails }) => {
             city: value,
           }));
         }}
-        sugesstionData={cityList.map((city, index) => ({
+        sugesstionData={cityList?.map((city, index) => ({
           label: city,
           value: city,
         }))}

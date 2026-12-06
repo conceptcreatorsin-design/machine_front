@@ -31,7 +31,7 @@ export default function SplashScreen({ onAnimationComplete }) {
               if (onAnimationComplete) runOnJS(onAnimationComplete)();
             });
           }, 1000);
-        });
+        });               
       });
     }, 300);
   }, [fontsLoaded]);

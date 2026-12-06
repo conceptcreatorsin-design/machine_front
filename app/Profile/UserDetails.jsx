@@ -80,7 +80,7 @@ const UserDetails = ({ userDetails, isMobile, isDesktop }) => {
                 <Text className="text-base font-semibold mb-1">
                   Specialization / Services
                 </Text>
-                {userDetails?.services.map((service, index) => (
+                {userDetails?.services?.map((service, index) => (
                   <Text key={index} className="mt-1 ml-2 text-gray-700">
                     - {service}
                   </Text>
@@ -113,7 +113,7 @@ const UserDetails = ({ userDetails, isMobile, isDesktop }) => {
 
             <View className="flex-row flex-wrap justify-between">
               {Array.isArray(reviewData) && reviewData.length > 0 ? (
-                reviewData.map((data, index) => (
+                reviewData?.map((data, index) => (
                   <Animated.View
                     key={data._id || index}
                     entering={FadeInUp.delay(index * 120)}
@@ -131,6 +131,7 @@ const UserDetails = ({ userDetails, isMobile, isDesktop }) => {
                     <View className="flex-row items-center mb-4">
                       <Image
                         source={{
+                          // uri: `http://192.168.1.6:5000/api/mediaDownload/${data?.userId?.profileImage}`,
                           uri: `https://api.machinestreets.com/api/mediaDownload/${data?.userId?.profileImage}`,
                         }}
                         style={{

@@ -46,6 +46,7 @@ const ProfilePageHeader = ({
         {selectedMechanic?.banner ? (
           <Image
             source={{
+              // uri: `http://192.168.1.6:5000/api/mediaDownload/${selectedMechanic?.banner}`,
               uri: `https://api.machinestreets.com/api/mediaDownload/${selectedMechanic?.banner}`,
             }}
             style={{ width: "100%", height: "100%" }}
@@ -83,6 +84,7 @@ const ProfilePageHeader = ({
             {selectedMechanic?.profileImage ? (
               <Image
                 source={{
+                  // uri: `http://192.168.1.6:5000/api/mediaDownload/${selectedMechanic?.profileImage}`,
                   uri: `https://api.machinestreets.com/api/mediaDownload/${selectedMechanic?.profileImage}`,
                 }}
                 style={{ width: "100%", height: "100%" }}

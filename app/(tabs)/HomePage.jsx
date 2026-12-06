@@ -61,7 +61,7 @@ const HomePage = () => {
     setFIlterData,
     socketInit,
     startLoading,
-    userId
+    userId,
   } = useAppContext();
 
   // hooks
@@ -174,10 +174,10 @@ const HomePage = () => {
 
   // fetch Mechanics
   const getmechanics = useCallback(
-    async (reset,currentPage) => {
+    async (reset, currentPage) => {
       try {
         if (!geoCoords) return;
-        
+
         const result = await getJsonApi(
           `homepage/getmechanics/?page=${currentPage}&limit=50&lat=${
             geoCoords?.latitude || 0
@@ -368,6 +368,7 @@ const HomePage = () => {
         {/* header */}
         <Header
           isFilterOpen={isFilterOpen}
+          setIsFilterOpen={setIsFilterOpen}
           searchBarValue={searchBarValue}
           setSearchBarValue={setSearchBarValue}
         />
@@ -437,6 +438,7 @@ const HomePage = () => {
                     setReviewModal={setReviewModal}
                     setReview={setReview}
                     userId={userId}
+                    userRole={userRole}
                   />
                 </View>
               )}
@@ -537,6 +539,7 @@ const HomePage = () => {
             postReview={postReview}
             reviewModal={reviewModal}
             userId={userId}
+            userRole={userRole}
           />
         )}
 

@@ -1,16 +1,14 @@
 import InputWOL from "@/components/InputWOL";
+import Loading from "@/components/Loading";
 import MobileInput from "@/components/MobileInput";
 import { useAppContext } from "@/context/AppContext";
 import useApi from "@/hooks/useApi";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import { useCallback, useEffect, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import Loading from "@/components/Loading";
 import useScreenWidth from "../../hooks/useScreenWidth";
 import Location from "./Location";
 import SubCategoryList from "./SubCategoryList";
-import { useRef } from "react";
 
 // ✅ import libphonenumber-js
 import { parsePhoneNumberFromString } from "libphonenumber-js";
@@ -51,7 +49,7 @@ const UserDetailsForm = ({
         const data = await getJsonApi(
           "signUp/getIndustry",
           "application/json",
-          { secure: false }
+          { secure: false },
         );
         if (data.status === 200) {
           setIndustrySuggestion(data?.data?.industries);
@@ -283,7 +281,7 @@ const UserDetailsForm = ({
           />
         </View>
 
-        {page !== "profile" &&
+        {/* {page !== "profile" &&
           [
             {
               key: "password",
@@ -333,7 +331,7 @@ const UserDetailsForm = ({
                 </Text>
               )}
             </View>
-          ))}
+          ))} */}
 
         {userDetails?.role === "mechanic" && (
           <>

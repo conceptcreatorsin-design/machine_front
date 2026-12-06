@@ -23,7 +23,7 @@ export default function RootLayout() {
   }
 
   return (
-    // ✅ Wrap EVERYTHING
+    // ✅ Wrap EVER YTHING
     <>
       <AppToast/>
 

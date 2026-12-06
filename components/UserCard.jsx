@@ -15,6 +15,7 @@ const UserCard = ({
   setReviewModal,
   setReview,
   userId,
+  userRole
 }) => {
   // Encrypt
   const encrypted = CryptoJS.AES.encrypt(
@@ -69,6 +70,7 @@ const UserCard = ({
         {mechanic?.profileImage ? (
           <Image
             source={{
+              // uri: `http://10.205.112.158:5000/api/mediaDownload/${mechanic?.profileImage}`,
               uri: `https://api.machinestreets.com/api/mediaDownload/${mechanic?.profileImage}`,
             }}
             resizeMode="cover"
@@ -280,7 +282,7 @@ const UserCard = ({
             <View className="flex-row items-center justify-between w-full">
               <Text className="text-gray-500 text-base">No Reviews Yet</Text>
 
-              {userId !== mechanic?._id?.toString() && (
+              {userRole !== "mechanic" && (
                 <Pressable
                   onPress={() => {
                     setSelectedMechanic(mechanic);

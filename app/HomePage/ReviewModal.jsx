@@ -6,7 +6,7 @@ import { FlatList, Image, Pressable, Text, View } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import noreviews from "../../assets/animations/no_reviews.json";
 
-const ReviewModal = ({ selectedMechanic, setReviewModal, userId }) => {
+const ReviewModal = ({ selectedMechanic, setReviewModal, userId, userRole }) => {
   const { formatTime } = useContext(FormatTime);
 
   const reviews = selectedMechanic?.reviews || [];
@@ -47,7 +47,7 @@ const ReviewModal = ({ selectedMechanic, setReviewModal, userId }) => {
                     style={{ marginRight: 8 }}
                   />
                 )}
-                <View className="flex-row items-center space-x-4">
+                <View className="flex-row items-center space-x-4 gap-2">
                   <Text className="font-semibold text-gray-900">
                     {item?.userId?.username}
                   </Text>
@@ -79,7 +79,7 @@ const ReviewModal = ({ selectedMechanic, setReviewModal, userId }) => {
       )}
 
       {/* Add Review Button */}
-      {userId !== selectedMechanic?._id?.toString() && (
+      {userRole !== "mechanic" && (
         <Pressable
           onPress={() => setReviewModal("write")}
           className="w-full h-12 bg-gray-100 rounded-lg justify-center items-center mb-2"

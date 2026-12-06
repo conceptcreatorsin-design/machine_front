@@ -9,7 +9,7 @@ const useApi = () => {
   //  const API_URL =
   //   Platform.OS === "web"
   //     ? "http://localhost:5000"
-  //     : "http://192.168.1.8:5000";
+  //     : "http://172.29.69.158:5000";
   const API_URL = "https://api.machinestreets.com";
   const { startLoading, stopLoading } = useAppContext();
 
@@ -33,14 +33,9 @@ const useApi = () => {
       if (err?.response?.status === 401) {
         router.replace("/SignUp");
       }
-   
-      const errorMessage =
-        err.response?.data?.message ||
-        "server error";
+      const errorMessage = err.response?.data?.message || "server error";
       const description =
-        err.response?.data?.description ||
-        "Please try agin later";
-      console.log(errorMessage && typeof errorMessage === "string", 'kl')
+        err.response?.data?.description || "Please try agin later";
       if (errorMessage && typeof errorMessage === "string") {
         Toast.error(errorMessage, {
           description,
@@ -73,7 +68,7 @@ const useApi = () => {
       axios.get(`${API_URL}/${path}`, {
         headers: await getHeader(contentType, secure),
         withCredentials: Platform.OS === "web",
-      })
+      }),
     );
 
   const POSTAPI = async (path, data, contentType, { secure }) =>
@@ -81,7 +76,7 @@ const useApi = () => {
       axios.post(`${API_URL}/${path}`, data, {
         headers: await getHeader(contentType, secure),
         withCredentials: Platform.OS === "web",
-      })
+      }),
     );
 
   const PATCHAPI = async (path, data, contentType, { secure }) =>
@@ -89,7 +84,7 @@ const useApi = () => {
       axios.patch(`${API_URL}/${path}`, data, {
         headers: await getHeader(contentType, secure),
         withCredentials: Platform.OS === "web",
-      })
+      }),
     );
 
   const DELETEAPI = async (path, data, contentType, { secure }) =>
@@ -98,7 +93,7 @@ const useApi = () => {
         headers: await getHeader(contentType, secure),
         withCredentials: Platform.OS === "web",
         data,
-      })
+      }),
     );
 
   return {

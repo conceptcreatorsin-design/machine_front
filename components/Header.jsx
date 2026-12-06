@@ -1,14 +1,26 @@
-import React from "react";
-import { View, Text, TextInput, Pressable, Platform } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { View, TextInput, Pressable, Platform } from "react-native";
 import { router } from "expo-router";
 import useScreenWidth from "../hooks/useScreenWidth";
 import Feather from "@expo/vector-icons/Feather";
 import { MaterialIcons } from "@expo/vector-icons";
 import * as SecureStore from "expo-secure-store";
-import CryptoJS from "react-native-crypto-js";
 
-const Header = ({ isOpen, searchBarValue, setSearchBarValue }) => {
+const Header = ({
+  isFilterOpen,
+  setIsFilterOpen,
+  searchBarValue,
+  setSearchBarValue,
+}) => {
   const { isDesktop } = useScreenWidth();
+
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    if (isFilterOpen) {
+      searchInputRef.current?.blur();
+    }
+  }, [isFilterOpen]);
 
   // route to profile
 
@@ -29,10 +41,10 @@ const Header = ({ isOpen, searchBarValue, setSearchBarValue }) => {
       }
 
       // 3️⃣ Push to Profile page with params
-       router.push({
-          pathname: "/(tabs)/Profile",
-          params: { id: userId},
-        });
+      router.push({
+        pathname: "/(tabs)/Profile",
+        params: { id: userId },
+      });
     } catch (err) {
       console.error("Failed to go to profile:", err);
     }
@@ -59,9 +71,13 @@ const Header = ({ isOpen, searchBarValue, setSearchBarValue }) => {
           }}
         >
           <TextInput
+            ref={searchInputRef}
             className="h-10 flex-1"
             placeholder="Search "
             value={searchBarValue}
+            onFocus={() => {
+              setIsFilterOpen(false);
+            }}
             onChangeText={(text) => {
               setSearchBarValue(text);
               // setShowResults(text?.length > 0);

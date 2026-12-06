@@ -53,6 +53,7 @@ import { Feather } from "@expo/vector-icons";
 // toast
 import { Toast } from "toastify-react-native";
 import AppToast from "@/components/Toast";
+import useMediaUpload from "../../hooks/useMediUpload";
 
 const ProfilePage = () => {
   // context
@@ -64,6 +65,9 @@ const ProfilePage = () => {
     startLoading,
     stopLoading,
   } = useAppContext();
+
+  const { uploadMedia, cancelUpload, isUploading, uploadProgress } =
+    useMediaUpload();
 
   // hooks
   const { postJsonApi, patchApi, getJsonApi, deleteApi } = useApi();
@@ -389,44 +393,60 @@ const ProfilePage = () => {
   };
 
   // media upload
+  // const handleMediaupload = async () => {
+  //   if (!media || media.length === 0 || media?.canceled) return;
+
+  //   const formData = new FormData();
+  //   if (uploadType === "posts") formData.append("description", description);
+  //   formData.append("type", uploadType);
+
+  //   await Promise.all(
+  //     media.map(async (asset) => {
+  //       let file;
+  //       if (Platform.OS === "web") {
+  //         const blob = await (await fetch(asset.uri)).blob();
+  //         file = new File([blob], asset.fileName || "file.jpg", {
+  //           type: asset.mimeType || blob.type || "image/jpeg",
+  //         });
+  //       } else {
+  //         file = {
+  //           uri: asset.uri,
+  //           name: asset.fileName || asset.uri.split("/").pop(),
+  //           type:
+  //             asset.mimeType ||
+  //             `${asset.type}/${asset.uri.split(".").pop() || "jpeg"}`,
+  //         };
+  //       }
+  //       formData.append("media", file);
+  //     }),
+  //   );
+
   const handleMediaupload = async () => {
-    if (!media || media.length === 0 || media?.canceled) return;
+    if (!media || media.length === 0 || media.canceled) {
+      return;
+    }
 
-    const formData = new FormData();
-    if (uploadType === "posts") formData.append("description", description);
-    formData.append("type", uploadType);
+    try {
+      const response = await uploadMedia({
+        media,
+        description,
+        type: uploadType,
+      });
 
-    await Promise.all(
-      media.map(async (asset) => {
-        let file;
-        if (Platform.OS === "web") {
-          const blob = await (await fetch(asset.uri)).blob();
-          file = new File([blob], asset.fileName || "file.jpg", {
-            type: asset.mimeType || blob.type || "image/jpeg",
-          });
-        } else {
-          file = {
-            uri: asset.uri,
-            name: asset.fileName || asset.uri.split("/").pop(),
-            type:
-              asset.mimeType ||
-              `${asset.type}/${asset.uri.split(".").pop() || "jpeg"}`,
-          };
-        }
-        formData.append("media", file);
-      }),
-    );
-    // post Upoad
-    const res = await postJsonApi(
-      "api/postUpload",
-      formData,
-      Platform.OS === "web" ? undefined : "multipart/form-data",
-      { secure: true },
-    );
-    if (res?.status === 200) {
-      setDescription("");
-      setMedia([]);
-      setViewType(viewType === "plus-square" ? "grid" : "user");
+      if (response) {
+        setDescription("");
+        setMedia([]);
+
+        setViewType(viewType === "plus-square" ? "grid" : "user");
+      }
+    } catch (error) {
+      // User intentionally cancelled the upload.
+      if (error?.name === "AbortError" || error?.code === "UPLOAD_CANCELLED") {
+        console.log("Upload cancelled by user.");
+        return;
+      }
+
+      console.error("Upload failed:", error);
     }
   };
 
@@ -628,7 +648,7 @@ const ProfilePage = () => {
                         <Pressable
                           key={name}
                           className={`flex-1 mx-1 py-2 items-center justify-center rounded-lg
-                ${viewType === name ? "bg-TealGreen" : "bg-white"}`}
+                            ${viewType === name ? "bg-TealGreen" : "bg-white"}`}
                           onPress={() => handleIconClick(name)}
                         >
                           <Feather
@@ -709,6 +729,9 @@ const ProfilePage = () => {
               description={description}
               setDescription={setDescription}
               handleMediaupload={handleMediaupload}
+              isUploading={isUploading}
+              uploadProgress={uploadProgress}
+              cancelUpload={cancelUpload}
             />
           )}
           {/* follewers */}

@@ -1,4 +1,6 @@
-import React, { useRef, useState } from "react";
+
+import React, { useEffect, useRef, useState } from "react";
+
 import {
   View,
   Image,
@@ -7,10 +9,12 @@ import {
   ScrollView,
   Platform,
 } from "react-native";
+
 import VideoGridItem from "./VideoGridItem";
 import CommentSection from "./CommentSection";
 import PostFooterIcons from "./PostFooterIcons";
 import DeleteIcon from "./DeleteIcon";
+
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { GestureDetector } from "react-native-gesture-handler";
 import { AntDesign } from "@expo/vector-icons";
@@ -25,7 +29,7 @@ const MobilePostViewer = React.memo((props) => {
     setComment,
     userId,
     user,
-    postModal, // selected post index
+    postModal,
     handleLike,
     isDesktop,
     setModal,
@@ -39,25 +43,117 @@ const MobilePostViewer = React.memo((props) => {
     handleTap,
   } = props;
 
-  const [currentIndex, setCurrentIndex] = useState(postModal || 0);
+  const [currentIndex, setCurrentIndex] = useState(
+    typeof postModal === "number" ? postModal : 0
+  );
+
   const [deleteIcon, setDeleteIcon] = useState("");
   const [heartPostId, setHeartPostId] = useState(null);
+
+  // Store actual Y positions of every post.
+  const [postOffsets, setPostOffsets] = useState({});
+
+  const scrollViewRef = useRef(null);
 
   const ITEM_HEIGHT =
     Platform.OS === "ios"
       ? (screenHeight - (insets.top + insets.bottom)) * 0.9
       : screenHeight * 0.9;
 
-  const handleScrollEnd = ({ nativeEvent }) => {
+  const posts = user?.posts || [];
+
+  // Reset measured positions when the displayed post collection changes.
+  useEffect(() => {
+    setPostOffsets({});
+  }, [user?._id, posts.length]);
+
+  // Keep the selected index synchronized with PostGrid.
+  useEffect(() => {
+    const selectedIndex =
+      typeof postModal === "number" ? postModal : 0;
+
+    if (selectedIndex < 0 || selectedIndex >= posts.length) {
+      return;
+    }
+
+    setCurrentIndex(selectedIndex);
+  }, [postModal, posts.length]);
+
+  // Navigate to the selected post using its actual position.
+  useEffect(() => {
+    const selectedIndex =
+      typeof postModal === "number" ? postModal : 0;
+
+    if (
+      selectedIndex < 0 ||
+      selectedIndex >= posts.length
+    ) {
+      return;
+    }
+
+    const targetY = postOffsets[selectedIndex];
+
+    if (typeof targetY !== "number" || !scrollViewRef.current) {
+      return;
+    }
+
+    scrollViewRef.current.scrollTo({
+      y: targetY,
+      animated: false,
+    });
+
+  }, [postModal, postOffsets, posts.length]);
+
+  // Measure the actual position of each post.
+  const handlePostLayout = (index, event) => {
+    const y = event.nativeEvent.layout.y;
+
+    setPostOffsets((previous) => {
+      if (previous[index] === y) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        [index]: y,
+      };
+    });
+  };
+
+  // Find the post closest to the current scroll position.
+  const handleScroll = ({ nativeEvent }) => {
     const offsetY = nativeEvent.contentOffset.y;
-    const newIndex = Math.round(offsetY / ITEM_HEIGHT);
-    if (newIndex !== currentIndex) setCurrentIndex(newIndex);
+
+    let nearestIndex = currentIndex;
+    let nearestDistance = Infinity;
+
+    Object.entries(postOffsets).forEach(([index, position]) => {
+      const distance = Math.abs(position - offsetY);
+
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = Number(index);
+      }
+    });
+
+    if (
+      nearestIndex !== currentIndex &&
+      nearestIndex >= 0 &&
+      nearestIndex < posts.length
+    ) {
+      setCurrentIndex(nearestIndex);
+    }
   };
 
   const renderMobilePost = (item, index) => (
     <View
-      key={item._id}
-      style={{ height: ITEM_HEIGHT, width: "100%", backgroundColor: "white" }}
+      key={item._id || index}
+      onLayout={(event) => handlePostLayout(index, event)}
+      style={{
+        minHeight: ITEM_HEIGHT,
+        width: "100%",
+        backgroundColor: "white",
+      }}
     >
       {/* Header */}
       <View
@@ -67,7 +163,7 @@ const MobilePostViewer = React.memo((props) => {
           paddingHorizontal: 16,
           borderBottomWidth: 1,
           borderBottomColor: "#e5e5e5",
-          height: "10%",
+          height: ITEM_HEIGHT * 0.1,
           width: "100%",
           backgroundColor: "white",
         }}
@@ -75,8 +171,7 @@ const MobilePostViewer = React.memo((props) => {
         {user?.profileImage ? (
           <Image
             source={{
-              // uri: `http://192.168.1.8:5000/api/mediaDownload/${user?.profileImage}`,
-              uri: `https://api.machinestreets.com/api/mediaDownload/${user?.profileImage}`,
+              uri: `https://api.machinestreets.com/api/mediaDownload/${user.profileImage}`,
             }}
             style={{
               height: 48,
@@ -87,8 +182,13 @@ const MobilePostViewer = React.memo((props) => {
             }}
           />
         ) : (
-          <Ionicons name="person-circle-outline" size={48} color="gray" />
+          <Ionicons
+            name="person-circle-outline"
+            size={48}
+            color="gray"
+          />
         )}
+
         <Text
           style={{
             color: "black",
@@ -99,6 +199,7 @@ const MobilePostViewer = React.memo((props) => {
         >
           {user?.username}
         </Text>
+
         <DeleteIcon
           deleteIcon={deleteIcon}
           type={type}
@@ -109,17 +210,23 @@ const MobilePostViewer = React.memo((props) => {
         />
       </View>
 
-      {/* Media with double-tap */}
+      {/* Media */}
       <GestureDetector gesture={doubleTap}>
         <Pressable
           onPress={() => {
             setHeartPostId(null);
-            setTimeout(() => setHeartPostId(item._id), 0);
+
+            setTimeout(() => {
+              setHeartPostId(item._id);
+            }, 0);
+
             handleTap(item);
           }}
           style={{
-            height: "75%",
+            height: ITEM_HEIGHT * 0.75,
             width: "100%",
+            backgroundColor: "black",
+            overflow: "hidden",
             justifyContent: "center",
             alignItems: "center",
           }}
@@ -135,7 +242,11 @@ const MobilePostViewer = React.memo((props) => {
               source={{
                 uri: `https://api.machinestreets.com/api/mediaDownload/${item?.media}`,
               }}
-              style={{ width: "100%", height: "100%" }}
+              style={{
+                width: "100%",
+                height: "100%",
+                backgroundColor: "lightgray",
+              }}
               resizeMode="contain"
             />
           )}
@@ -144,12 +255,21 @@ const MobilePostViewer = React.memo((props) => {
           {heartPostId === item._id && (
             <Animated.View
               key={`${item._id}-${Date.now()}`}
+              pointerEvents="none"
               style={[
-                { position: "absolute", top: "40%", left: "40%" },
+                {
+                  position: "absolute",
+                  top: "40%",
+                  left: "40%",
+                },
                 animatedStyle,
               ]}
             >
-              <AntDesign name="heart" size={100} color="red" />
+              <AntDesign
+                name="heart"
+                size={100}
+                color="red"
+              />
             </Animated.View>
           )}
         </Pressable>
@@ -158,7 +278,7 @@ const MobilePostViewer = React.memo((props) => {
       {/* Footer */}
       <View
         style={{
-          height: "15%",
+          minHeight: ITEM_HEIGHT * 0.15,
           width: "100%",
           paddingHorizontal: 16,
           paddingVertical: 12,
@@ -175,6 +295,7 @@ const MobilePostViewer = React.memo((props) => {
           share={share}
           setSelectedMechanic={setSelectedMechanic}
         />
+
         {item?.bio && (
           <Text
             style={{
@@ -184,7 +305,7 @@ const MobilePostViewer = React.memo((props) => {
               marginTop: 2,
             }}
           >
-            {item?.bio}
+            {item.bio}
           </Text>
         )}
       </View>
@@ -192,29 +313,37 @@ const MobilePostViewer = React.memo((props) => {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: "white",
+      }}
+    >
       <ScrollView
-        pagingEnabled={modal !== "comment"}
+        ref={scrollViewRef}
+        pagingEnabled={false}
         scrollEnabled={modal !== "comment"}
         showsVerticalScrollIndicator={false}
-        onMomentumScrollEnd={handleScrollEnd}
-        contentOffset={{ x: 0, y: ITEM_HEIGHT * (postModal || 0) }} // 👈 Start from clicked post
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
-        {user?.posts?.map((item, index) => renderMobilePost(item, index))}
+        {posts.map((item, index) =>
+          renderMobilePost(item, index)
+        )}
+
         {modal === "comment" && (
           <CommentSection
             setModal={setModal}
             handleLike={handleLike}
             comment={comment}
             setComment={setComment}
-            post={user?.posts?.[currentIndex]} // 👈 Pass only active post
-            comments={user?.posts?.[currentIndex]?.comments}
+            post={posts[currentIndex]}
+            comments={posts[currentIndex]?.comments}
             screenHeight={screenHeight}
             insets={insets}
           />
         )}
       </ScrollView>
-      {/* Render comment modal only once */}
     </SafeAreaView>
   );
 });
